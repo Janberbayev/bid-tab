@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рулоны (кг)</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .table-header {
+            background-color: #d0e7ff;
+            font-weight: 600;
+        }
+        .merged-header {
+            background-color: #d0e7ff;
+            text-align: center;
+            vertical-align: middle;
+            font-weight: 600;
+        }
+        .sub-header {
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        .table {
+            border-collapse: collapse;
+        }
+        .table th,
+        .table td {
+            border: 1px solid #dee2e6;
+            padding: 2px 4px;
+            vertical-align: middle;
+        }
+        .table-header th {
+            background-color: #d0e7ff;
+        }
+        .weight-column {
+            text-align: right;
+        }
+        /* Ширина колонки "Вес (тн.)" как по умолчанию (отменяем предыдущие ограничения) */
+        .table th:nth-child(3),
+        .table td:nth-child(3) {
+            width: auto;
+            max-width: none;
+            min-width: 0;
+        }
+        .date-column {
+            white-space: nowrap;
+        }
+        .cell-zero {
+            background-color: #28a745 !important; /* более насыщённый зелёный фон для нуля */
+            color: #ffffff !important;
+        }
+        .cell-negative {
+            background-color: #dc3545 !important; /* более насыщённый красный фон для отрицательных значений */
+            color: #ffffff !important;
+        }
+        /* Уменьшаем размеры input полей */
+        .form-control-sm {
+            padding: 2px 4px !important;
+            font-size: 0.75rem !important;
+            line-height: 1.2 !important;
+            height: auto !important;
+        }
+        /* Уменьшаем отступы между input в заголовке */
+        .merged-header input {
+            margin-bottom: 2px !important;
+        }
+        .merged-header input:last-child {
+            margin-bottom: 0 !important;
+        }
+        /* Уменьшаем высоту строк таблицы */
+        .table tbody tr {
+            height: auto;
+        }
+        .table thead tr {
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">Рулоны (кг)</h2>
+            <div class="d-flex gap-2">
+                <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display: none;" onchange="importFromExcel(event)">
+                <button type="button" class="btn btn-primary btn-sm" onclick="addNewColumn()" style="font-size: 16px; font-weight: bold; padding: 5px 15px;">+ Добавить колонку</button>
+                <button type="button" class="btn btn-success btn-sm" onclick="addNewRow()" style="font-size: 16px; font-weight: bold; padding: 5px 15px;">+ Добавить строку</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="exportToExcel()" style="font-size: 16px; font-weight: bold; padding: 5px 15px;">Сохранить в Excel</button>
+                <button type="button" class="btn btn-info btn-sm" onclick="document.getElementById('excelFileInput').click()" style="font-size: 16px; font-weight: bold; padding: 5px 15px;">Импорт</button>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <!-- Заголовки таблицы -->
+                <thead>
+                    <!-- Строка 1: Объединенные заголовки "Рулоны (кг)" с подзаголовками -->
+                    <tr>
+                        <th rowspan="2" class="table-header">дата</th>
+                        <th rowspan="2" class="table-header">Заказчик</th>
+                        <th rowspan="2" class="table-header">Вес (тн.)</th>
+                        <th rowspan="2" class="table-header">Декларация на товары</th>
+
+                        <!-- Блок 1: Рулоны (кг) -->
+                        <th rowspan="2" class="merged-header" style="vertical-align: top; padding-top: 2px; min-width: 180px;">
+                            <input type="text" class="form-control form-control-sm text-center mb-1 fw-semibold"
+                                   placeholder="Рулоны (кг)" value="" style="border: none; background: transparent;">
+                            <input type="text" class="form-control form-control-sm text-center mb-1"
+                                   placeholder="50709/170117/0000215" value="" style="border: none; background: transparent;">
+                            <input type="text" class="form-control form-control-sm text-center mb-1"
+                                   placeholder="пр. 182 484560" value="" style="border: none; background: transparent;">
+                            <input type="text" class="form-control form-control-sm text-center mb-1"
+                                   placeholder="1000x10 СТ3СП" value="" style="border: none; background: transparent;">
+                            <input type="number" class="form-control form-control-sm text-center fw-semibold"
+                                   value="" style="border: none; background-color: #d0e7ff !important; margin-top: 2px;">
+                            
+                        </th>
+                        <!-- Блок 2: Рулоны (кг) -->
+                        <th rowspan="2" class="merged-header" style="vertical-align: top; padding-top: 2px; min-width: 180px;">
+                            <input type="text" class="form-control form-control-sm text-center mb-1 fw-semibold"
+                                   placeholder="Рулоны (кг)" value="" style="border: none; background: transparent;">
+                            <input type="text" class="form-control form-control-sm text-center mb-1"
+                                   placeholder="50709/170117/0000215" value="" style="border: none; background: transparent;">
+                            <input type="text" class="form-control form-control-sm text-center mb-1"
+                                   placeholder="пр. 181 117820" value="" style="border: none; background: transparent;">
+                            <input type="text" class="form-control form-control-sm text-center mb-1"
+                                   placeholder="1500x12 СТ3СП" value="" style="border: none; background: transparent;">
+                            <input type="number" class="form-control form-control-sm text-center fw-semibold"
+                                   value="" style="border: none; background-color: #d0e7ff !important; margin-top: 2px;">
+                            
+                        </th>
+                        <!-- Блок 3: Рулоны (кг) -->
+                        <th rowspan="2" class="merged-header" style="vertical-align: top; padding-top: 2px; min-width: 180px;">
+                            <input type="text" class="form-control form-control-sm text-center mb-1 fw-semibold"
+                                   placeholder="Рулоны (кг)" value="" style="border: none; background: transparent;">
+                            <input type="text" class="form-control form-control-sm text-center mb-1"
+                                   placeholder="50709/170117/0000215" value="" style="border: none; background: transparent;">
+                            <input type="text" class="form-control form-control-sm text-center mb-1"
+                                   placeholder="пр. 184 116860" value="" style="border: none; background: transparent;">
+                            <input type="text" class="form-control form-control-sm text-center mb-1"
+                                   placeholder="1500x12 СТ3СП5" value="" style="border: none; background: transparent;">
+                            <input type="number" class="form-control form-control-sm text-center fw-semibold"
+                                   value="" style="border: none; background-color: #d0e7ff !important; margin-top: 2px;">
+                           
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Шаблон строки с input-полями -->
+                    <!-- Можно продублировать нужное количество раз -->
+                    <tr>
+                        <!-- дата -->
+                        <td class="date-column">
+                            <input type="date" class="form-control form-control-sm">
+                        </td>
+                        <!-- заказчик -->
+                        <td>
+                            <input type="text" class="form-control form-control-sm" placeholder="Заказчик">
+                        </td>
+                        <!-- вес (тн.) -->
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0,000">
+                        </td>
+                        <!-- декларация на товары -->
+                        <td>
+                            <input type="text" class="form-control form-control-sm" placeholder="№ декларации">
+                        </td>
+                        <!-- рулоны 1 -->
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                        <!-- рулоны 2 -->
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                        <!-- рулоны 3 -->
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                    </tr>
+                    <!-- Повторяем ещё несколько строк для удобства ввода -->
+                    <tr>
+                        <td class="date-column">
+                            <input type="date" class="form-control form-control-sm">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm" placeholder="Заказчик">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0,000">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm" placeholder="№ декларации">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="date-column">
+                            <input type="date" class="form-control form-control-sm">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm" placeholder="Заказчик">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0,000">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm" placeholder="№ декларации">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="date-column">
+                            <input type="date" class="form-control form-control-sm">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm" placeholder="Заказчик">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0,000">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm" placeholder="№ декларации">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="date-column">
+                            <input type="date" class="form-control form-control-sm">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm" placeholder="Заказчик">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0,000">
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm" placeholder="№ декларации">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                        <td class="weight-column">
+                            <input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">
+                        </td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr id="totals-row">
+                        <td colspan="4" class="table-header" style="text-align: right;">Итого</td>
+                        <!-- Ячейки с итогами по числовым колонкам будут добавляться и обновляться через JS -->
+                    </tr>
+                    <tr id="ostatok-row">
+                        <td colspan="4" class="table-header" style="text-align: right;">Остаток</td>
+                        <!-- Ячейки с остатками (разница между шапкой и Итого) будут добавляться через JS -->
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="text-center mt-3 mb-3" style="font-size: 12px; color: #666;">
+        This app is developed by JBV
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- ExcelJS + FileSaver для экспорта в Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script>
+        async function exportToExcel() {
+            const table = document.querySelector('table');
+            const thead = table.querySelector('thead');
+            const tbody = table.querySelector('tbody');
+            const tfoot = table.querySelector('tfoot');
+
+            const workbook = new ExcelJS.Workbook();
+            const worksheet = workbook.addWorksheet('Рулоны (кг)');
+
+            let excelRowIndex = 1;
+            const headerNumbers = {};
+            const firstDataRowByCol = {};
+            const lastDataRowByCol = {};
+
+            // --- Заголовок ---
+            const headerRows = Array.from(thead.rows);
+            const firstHeaderRow = headerRows[0];
+            if (!firstHeaderRow) return;
+
+            // Обрабатываем первую строку заголовка
+            const headerCells = Array.from(firstHeaderRow.cells);
+            const headerData = []; // Массив для хранения данных каждого блока "Рулоны (кг)"
+
+            headerCells.forEach((cell, colIdx) => {
+                const excelCol = colIdx + 1;
+                
+                // Первые 4 колонки (дата, Заказчик, Вес, Декларация)
+                if (colIdx < 4) {
+                    const text = cell.innerText.trim();
+                    const row = worksheet.getRow(excelRowIndex);
+                    const xcell = row.getCell(excelCol);
+                    xcell.value = text || null;
+                    xcell.alignment = { vertical: 'middle', horizontal: 'center' };
+                    xcell.font = { bold: true };
+                    xcell.fill = {
+                        type: 'pattern',
+                        pattern: 'solid',
+                        fgColor: { argb: 'FFD0E7FF' }
+                    };
+                    // Более заметные границы для первых 4 колонок заголовка
+                    const isFirstCol = colIdx === 0;
+                    const isLastBasicCol = colIdx === 3;
+                    
+                    xcell.border = {
+                        top: { 
+                            style: 'medium', 
+                            color: { argb: 'FF000000' } 
+                        },
+                        left: { 
+                            style: isFirstCol ? 'medium' : 'thin', 
+                            color: { argb: isFirstCol ? 'FF000000' : 'FF333333' } 
+                        },
+                        bottom: { 
+                            style: 'thin', 
+                            color: { argb: 'FF333333' } 
+                        },
+                        right: { 
+                            style: isLastBasicCol ? 'medium' : 'thin', 
+                            color: { argb: isLastBasicCol ? 'FF000000' : 'FF333333' } 
+                        }
+                    };
+                    // Объединяем первые 4 колонки на 5 строк (для rowspan="2" в HTML)
+                    worksheet.mergeCells(excelRowIndex, excelCol, excelRowIndex + 4, excelCol);
+                } else {
+                    // Блоки "Рулоны (кг)" - собираем все input'ы
+                    const inputs = cell.querySelectorAll('input');
+                    const blockData = [];
+                    let headerNumber = 0;
+                    
+                    inputs.forEach(input => {
+                        const val = input.value || '';
+                        blockData.push(val);
+                        
+                        // Последний input[type="number"] - это синее число
+                        if (input.type === 'number') {
+                            const raw = val.toString().replace(',', '.').trim();
+                            const numVal = parseFloat(raw);
+                            if (!isNaN(numVal)) {
+                                headerNumber = numVal;
+                                headerNumbers[excelCol] = numVal;
+                            }
+                        }
+                    });
+                    
+                    headerData.push({ col: excelCol, data: blockData, number: headerNumber });
+                }
+            });
+
+            // Записываем данные блоков "Рулоны (кг)" в отдельные строки Excel
+            // Строка 1: "Рулоны (кг)" для каждого блока
+            headerData.forEach(block => {
+                const row = worksheet.getRow(excelRowIndex);
+                const xcell = row.getCell(block.col);
+                xcell.value = block.data[0] || null; // "Рулоны (кг)"
+                xcell.alignment = { vertical: 'middle', horizontal: 'center' };
+                xcell.font = { bold: true };
+                xcell.fill = {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: 'FFD0E7FF' }
+                };
+                // Более заметные границы для заголовка
+                const isFirstHeaderRow = excelRowIndex === 1;
+                const isFirstHeaderCol = block.col === 5; // Первая колонка "Рулоны"
+                const isLastHeaderCol = block.col === headerData[headerData.length - 1].col;
+                
+                xcell.border = {
+                    top: { 
+                        style: isFirstHeaderRow ? 'medium' : 'thin', 
+                        color: { argb: isFirstHeaderRow ? 'FF000000' : 'FF333333' } 
+                    },
+                    left: { 
+                        style: isFirstHeaderCol ? 'medium' : 'thin', 
+                        color: { argb: isFirstHeaderCol ? 'FF000000' : 'FF333333' } 
+                    },
+                    bottom: { 
+                        style: 'thin', 
+                        color: { argb: 'FF333333' } 
+                    },
+                    right: { 
+                        style: isLastHeaderCol ? 'medium' : 'thin', 
+                        color: { argb: isLastHeaderCol ? 'FF000000' : 'FF333333' } 
+                    }
+                };
+            });
+
+            // Строка 2: "50709/170117/0000215"
+            excelRowIndex++;
+            headerData.forEach(block => {
+                const row = worksheet.getRow(excelRowIndex);
+                const xcell = row.getCell(block.col);
+                xcell.value = block.data[1] || null;
+                xcell.alignment = { vertical: 'middle', horizontal: 'center' };
+                xcell.font = { bold: true };
+                xcell.fill = {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: 'FFD0E7FF' }
+                };
+                // Более заметные границы для заголовка
+                const isFirstHeaderRow = excelRowIndex === 1;
+                const isFirstHeaderCol = block.col === 5; // Первая колонка "Рулоны"
+                const isLastHeaderCol = block.col === headerData[headerData.length - 1].col;
+                
+                xcell.border = {
+                    top: { 
+                        style: isFirstHeaderRow ? 'medium' : 'thin', 
+                        color: { argb: isFirstHeaderRow ? 'FF000000' : 'FF333333' } 
+                    },
+                    left: { 
+                        style: isFirstHeaderCol ? 'medium' : 'thin', 
+                        color: { argb: isFirstHeaderCol ? 'FF000000' : 'FF333333' } 
+                    },
+                    bottom: { 
+                        style: 'thin', 
+                        color: { argb: 'FF333333' } 
+                    },
+                    right: { 
+                        style: isLastHeaderCol ? 'medium' : 'thin', 
+                        color: { argb: isLastHeaderCol ? 'FF000000' : 'FF333333' } 
+                    }
+                };
+            });
+
+            // Строка 3: "пр. 182 484560"
+            excelRowIndex++;
+            headerData.forEach(block => {
+                const row = worksheet.getRow(excelRowIndex);
+                const xcell = row.getCell(block.col);
+                xcell.value = block.data[2] || null;
+                xcell.alignment = { vertical: 'middle', horizontal: 'center' };
+                xcell.font = { bold: true };
+                xcell.fill = {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: 'FFD0E7FF' }
+                };
+                // Более заметные границы для заголовка
+                const isFirstHeaderRow = excelRowIndex === 1;
+                const isFirstHeaderCol = block.col === 5; // Первая колонка "Рулоны"
+                const isLastHeaderCol = block.col === headerData[headerData.length - 1].col;
+                
+                xcell.border = {
+                    top: { 
+                        style: isFirstHeaderRow ? 'medium' : 'thin', 
+                        color: { argb: isFirstHeaderRow ? 'FF000000' : 'FF333333' } 
+                    },
+                    left: { 
+                        style: isFirstHeaderCol ? 'medium' : 'thin', 
+                        color: { argb: isFirstHeaderCol ? 'FF000000' : 'FF333333' } 
+                    },
+                    bottom: { 
+                        style: 'thin', 
+                        color: { argb: 'FF333333' } 
+                    },
+                    right: { 
+                        style: isLastHeaderCol ? 'medium' : 'thin', 
+                        color: { argb: isLastHeaderCol ? 'FF000000' : 'FF333333' } 
+                    }
+                };
+            });
+
+            // Строка 4: "1000x10 СТ3СП"
+            excelRowIndex++;
+            headerData.forEach(block => {
+                const row = worksheet.getRow(excelRowIndex);
+                const xcell = row.getCell(block.col);
+                xcell.value = block.data[3] || null;
+                xcell.alignment = { vertical: 'middle', horizontal: 'center' };
+                xcell.font = { bold: true };
+                xcell.fill = {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: 'FFD0E7FF' }
+                };
+                // Более заметные границы для заголовка
+                const isFirstHeaderRow = excelRowIndex === 1;
+                const isFirstHeaderCol = block.col === 5; // Первая колонка "Рулоны"
+                const isLastHeaderCol = block.col === headerData[headerData.length - 1].col;
+                
+                xcell.border = {
+                    top: { 
+                        style: isFirstHeaderRow ? 'medium' : 'thin', 
+                        color: { argb: isFirstHeaderRow ? 'FF000000' : 'FF333333' } 
+                    },
+                    left: { 
+                        style: isFirstHeaderCol ? 'medium' : 'thin', 
+                        color: { argb: isFirstHeaderCol ? 'FF000000' : 'FF333333' } 
+                    },
+                    bottom: { 
+                        style: 'thin', 
+                        color: { argb: 'FF333333' } 
+                    },
+                    right: { 
+                        style: isLastHeaderCol ? 'medium' : 'thin', 
+                        color: { argb: isLastHeaderCol ? 'FF000000' : 'FF333333' } 
+                    }
+                };
+            });
+
+            // Строка 5: число (500, 484560 и т.д.) - синее поле
+            excelRowIndex++;
+            headerData.forEach(block => {
+                const row = worksheet.getRow(excelRowIndex);
+                const xcell = row.getCell(block.col);
+                if (block.number !== 0) {
+                    xcell.value = block.number;
+                } else {
+                    xcell.value = block.data[4] || null;
+                }
+                xcell.alignment = { vertical: 'middle', horizontal: 'center' };
+                xcell.font = { bold: true };
+                xcell.fill = {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: 'FFD0E7FF' }
+                };
+                // Более заметные границы для заголовка
+                const isFirstHeaderRow = excelRowIndex === 1;
+                const isFirstHeaderCol = block.col === 5; // Первая колонка "Рулоны"
+                const isLastHeaderCol = block.col === headerData[headerData.length - 1].col;
+                
+                xcell.border = {
+                    top: { 
+                        style: isFirstHeaderRow ? 'medium' : 'thin', 
+                        color: { argb: isFirstHeaderRow ? 'FF000000' : 'FF333333' } 
+                    },
+                    left: { 
+                        style: isFirstHeaderCol ? 'medium' : 'thin', 
+                        color: { argb: isFirstHeaderCol ? 'FF000000' : 'FF333333' } 
+                    },
+                    bottom: { 
+                        style: 'thin', 
+                        color: { argb: 'FF333333' } 
+                    },
+                    right: { 
+                        style: isLastHeaderCol ? 'medium' : 'thin', 
+                        color: { argb: isLastHeaderCol ? 'FF000000' : 'FF333333' } 
+                    }
+                };
+            });
+
+            excelRowIndex++;
+            const headerRowsCount = excelRowIndex - 1;
+
+            // Фиксируем шапку, чтобы она всегда была видна при прокрутке
+            worksheet.views = [
+                {
+                    state: 'frozen',
+                    xSplit: 0,
+                    ySplit: headerRowsCount, // заморозить строки заголовка
+                },
+            ];
+
+            const firstDataRowIndex = excelRowIndex;
+
+            // --- Тело таблицы ---
+            const bodyRows = Array.from(tbody.rows);
+            const totalRows = bodyRows.length;
+            bodyRows.forEach((tr, rowIdx) => {
+                const row = worksheet.getRow(excelRowIndex);
+                const isFirstDataRow = rowIdx === 0;
+                const isLastDataRow = rowIdx === totalRows - 1;
+                
+                Array.from(tr.cells).forEach((cell, colIdx) => {
+                    const excelCol = colIdx + 1;
+                    const xcell = row.getCell(excelCol);
+                    const isFirstCol = colIdx === 0;
+                    const isLastCol = colIdx === tr.cells.length - 1;
+                    const input = cell.querySelector('input');
+
+                    if (input) {
+                        if (input.type === 'number') {
+                            const raw = (input.value || '').toString().replace(',', '.').trim();
+                            const val = parseFloat(raw);
+                            if (!isNaN(val)) {
+                                xcell.value = val;
+                                if (excelCol >= 5) {
+                                    if (!firstDataRowByCol[excelCol]) firstDataRowByCol[excelCol] = excelRowIndex;
+                                    lastDataRowByCol[excelCol] = excelRowIndex;
+                                }
+                            }
+                        } else if (input.type === 'date') {
+                            xcell.value = input.value ? new Date(input.value) : null;
+                            xcell.numFmt = 'dd.mm.yyyy';
+                        } else {
+                            xcell.value = input.value || null;
+                        }
+                    } else {
+                        const text = cell.innerText.trim();
+                        xcell.value = text || null;
+                    }
+
+                    // Более заметные границы: внешние границы таблицы толще и темнее
+                    xcell.border = {
+                        top: { 
+                            style: isFirstDataRow ? 'medium' : 'thin', 
+                            color: { argb: isFirstDataRow ? 'FF000000' : 'FF333333' } 
+                        },
+                        left: { 
+                            style: isFirstCol ? 'medium' : 'thin', 
+                            color: { argb: isFirstCol ? 'FF000000' : 'FF333333' } 
+                        },
+                        bottom: { 
+                            style: isLastDataRow ? 'medium' : 'thin', 
+                            color: { argb: isLastDataRow ? 'FF000000' : 'FF333333' } 
+                        },
+                        right: { 
+                            style: isLastCol ? 'medium' : 'thin', 
+                            color: { argb: isLastCol ? 'FF000000' : 'FF333333' } 
+                        }
+                    };
+                });
+                excelRowIndex++;
+            });
+
+            const totalsRowIndex = excelRowIndex++;
+            const ostatokRowIndex = excelRowIndex++;
+
+            // Вычисляем суммы по колонкам из HTML таблицы для определения цветов
+            const htmlTotals = {};
+            const colCount = bodyRows.length ? bodyRows[0].cells.length : 0;
+            
+            for (let colIdx = 4; colIdx < colCount; colIdx++) {
+                let sum = 0;
+                bodyRows.forEach(tr => {
+                    const cell = tr.cells[colIdx];
+                    const input = cell.querySelector('input[type="number"]');
+                    if (input) {
+                        const raw = (input.value || '').toString().replace(',', '.').trim();
+                        const val = parseFloat(raw);
+                        if (!isNaN(val)) {
+                            sum += val;
+                        }
+                    }
+                });
+                htmlTotals[colIdx + 1] = sum; // +1 потому что Excel колонки начинаются с 1
+            }
+
+            // --- Строка "Итого" и "Остаток" с формулами ---
+            const totalsRow = worksheet.getRow(totalsRowIndex);
+            const ostatokRow = worksheet.getRow(ostatokRowIndex);
+
+            // Ячейка "Итого"
+            const totalsLabelCell = totalsRow.getCell(4);
+            totalsLabelCell.value = 'Итого';
+            totalsLabelCell.font = { bold: true };
+            totalsLabelCell.border = {
+                top: { style: 'thin', color: { argb: 'FF000000' } },
+                left: { style: 'medium', color: { argb: 'FF000000' } },
+                bottom: { style: 'thin', color: { argb: 'FF000000' } },
+                right: { style: 'thin', color: { argb: 'FF000000' } }
+            };
+
+            // Ячейка "Остаток"
+            const ostatokLabelCell = ostatokRow.getCell(4);
+            ostatokLabelCell.value = 'Остаток';
+            ostatokLabelCell.font = { bold: true };
+            ostatokLabelCell.border = {
+                top: { style: 'thin', color: { argb: 'FF000000' } },
+                left: { style: 'medium', color: { argb: 'FF000000' } },
+                bottom: { style: 'medium', color: { argb: 'FF000000' } },
+                right: { style: 'thin', color: { argb: 'FF000000' } }
+            };
+            
+            // Обновляем правую границу для ячейки "Итого" в 4-й колонке
+            totalsLabelCell.border.right = { style: 'thin', color: { argb: 'FF000000' } };
+
+            function colToLetter(col) {
+                let temp = '';
+                let n = col;
+                while (n > 0) {
+                    const rem = (n - 1) % 26;
+                    temp = String.fromCharCode(65 + rem) + temp;
+                    n = Math.floor((n - 1) / 26);
+                }
+                return temp;
+            }
+
+            for (let excelCol = 5; excelCol <= colCount; excelCol++) {
+                const colLetter = colToLetter(excelCol);
+                const firstRow = firstDataRowByCol[excelCol] || firstDataRowIndex;
+                const lastRow = lastDataRowByCol[excelCol] || (excelRowIndex - 3); // до строки "Итого"
+                const isLastCol = excelCol === colCount;
+
+                const totalCell = totalsRow.getCell(excelCol);
+                const sumFormula = `SUM(${colLetter}${firstRow}:${colLetter}${lastRow})`;
+                totalCell.value = { formula: sumFormula };
+                totalCell.font = { bold: true };
+                totalCell.border = {
+                    top: { style: 'thin', color: { argb: 'FF000000' } },
+                    left: { style: 'thin', color: { argb: 'FF000000' } },
+                    bottom: { style: 'thin', color: { argb: 'FF000000' } },
+                    right: { 
+                        style: isLastCol ? 'medium' : 'thin', 
+                        color: { argb: 'FF000000' } 
+                    }
+                };
+
+                const headerVal = headerNumbers[excelCol] || 0;
+                const htmlTotal = htmlTotals[excelCol] || 0;
+                const remainder = headerVal - htmlTotal;
+                const roundedRemainder = Math.round(remainder * 1000) / 1000;
+
+                const ostatokCell = ostatokRow.getCell(excelCol);
+                const totalRef = `${colLetter}${totalsRowIndex}`;
+                const remainderFormula = `${headerVal} - ${totalRef}`;
+                ostatokCell.value = { formula: remainderFormula };
+                ostatokCell.font = { bold: true };
+                ostatokCell.border = {
+                    top: { style: 'thin', color: { argb: 'FF000000' } },
+                    left: { style: 'thin', color: { argb: 'FF000000' } },
+                    bottom: { 
+                        style: 'medium', 
+                        color: { argb: 'FF000000' } 
+                    },
+                    right: { 
+                        style: isLastCol ? 'medium' : 'thin', 
+                        color: { argb: 'FF000000' } 
+                    }
+                };
+
+                // Цвета для "Остаток" в Excel (0 - зелёный, <0 - красный)
+                if (roundedRemainder === 0) {
+                    // Зелёный для нуля
+                    ostatokCell.fill = {
+                        type: 'pattern',
+                        pattern: 'solid',
+                        fgColor: { argb: 'FF28A745' }
+                    };
+                    ostatokCell.font = { color: { argb: 'FFFFFFFF' }, bold: true };
+                } else if (roundedRemainder < 0) {
+                    // Красный для отрицательных значений
+                    ostatokCell.fill = {
+                        type: 'pattern',
+                        pattern: 'solid',
+                        fgColor: { argb: 'FFDC3545' }
+                    };
+                    ostatokCell.font = { color: { argb: 'FFFFFFFF' }, bold: true };
+                }
+            }
+
+            worksheet.columns.forEach(column => {
+                let maxLength = 0;
+                column.eachCell({ includeEmpty: true }, cell => {
+                    const v = cell.value;
+                    const text = v === null || v === undefined ? '' : (typeof v === 'object' && v.text ? v.text : v.toString());
+                    if (text.length > maxLength) maxLength = text.length;
+                });
+                column.width = Math.min(Math.max(maxLength + 2, 10), 40);
+            });
+
+            const buffer = await workbook.xlsx.writeBuffer();
+            saveAs(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Рулоны.xlsx');
+        }
+        function addNewColumn() {
+            const thead = document.querySelector('thead');
+            const tbody = document.querySelector('tbody');
+            const headerRow = thead.querySelector('tr');
+
+            // Создаем новую колонку для заголовка
+            const newHeaderCell = document.createElement('th');
+            newHeaderCell.className = 'merged-header';
+            newHeaderCell.setAttribute('rowspan', '2');
+            newHeaderCell.style.cssText = 'vertical-align: top; padding-top: 4px; min-width: 180px;';
+
+            newHeaderCell.innerHTML = `
+                <input type="text" class="form-control form-control-sm text-center mb-1 fw-semibold"
+                       placeholder="Рулоны (кг)" value="" style="border: none; background: transparent;">
+                <input type="text" class="form-control form-control-sm text-center mb-1"
+                       placeholder="50709/170117/0000215" value="" style="border: none; background: transparent;">
+                <input type="text" class="form-control form-control-sm text-center mb-1"
+                       placeholder="пр. 000 000000" value="" style="border: none; background: transparent;">
+                <input type="text" class="form-control form-control-sm text-center mb-1"
+                       placeholder="1000x10 СТ3СП" value="" style="border: none; background: transparent;">
+                <input type="number" class="form-control form-control-sm text-center fw-semibold"
+                       value="" style="border: none; background-color: #d0e7ff !important; margin-top: 4px;">
+            `;
+
+            // Добавляем новую колонку в конец заголовка
+            headerRow.appendChild(newHeaderCell);
+
+            // Добавляем новую колонку во все строки tbody
+            const tbodyRows = tbody.querySelectorAll('tr');
+            tbodyRows.forEach(row => {
+                const newDataCell = document.createElement('td');
+                newDataCell.className = 'weight-column';
+                newDataCell.innerHTML = '<input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">';
+                row.appendChild(newDataCell);
+            });
+
+            recalculateTotals();
+        }
+
+        function addNewRow() {
+            const tbody = document.querySelector('tbody');
+            const firstRow = tbody.querySelector('tr');
+            if (!firstRow) return;
+
+            // Создаем новую строку
+            const newRow = document.createElement('tr');
+            
+            // Копируем структуру первой строки
+            const cells = firstRow.querySelectorAll('td');
+            cells.forEach(cell => {
+                const newCell = cell.cloneNode(true);
+                // Очищаем значения input полей
+                const inputs = newCell.querySelectorAll('input');
+                inputs.forEach(input => {
+                    if (input.type === 'date') {
+                        input.value = '';
+                    } else if (input.type === 'number') {
+                        input.value = '';
+                    } else {
+                        input.value = '';
+                    }
+                });
+                newRow.appendChild(newCell);
+            });
+
+            // Добавляем новую строку в tbody
+            tbody.appendChild(newRow);
+
+            recalculateTotals();
+        }
+
+        function recalculateTotals() {
+            const thead = document.querySelector('thead');
+            const tbody = document.querySelector('tbody');
+            const totalsRow = document.getElementById('totals-row');
+            const ostatokRow = document.getElementById('ostatok-row');
+            if (!thead || !tbody || !totalsRow || !ostatokRow) return;
+
+            const rows = Array.from(tbody.rows);
+            if (!rows.length) return;
+
+            const colCount = rows[0].cells.length;
+            const totals = new Array(colCount).fill(0);
+            const headerValues = new Array(colCount).fill(0);
+
+            // Суммируем по строкам tbody
+            rows.forEach(tr => {
+                Array.from(tr.cells).forEach((td, colIndex) => {
+                    const input = td.querySelector('input[type="number"]');
+                    if (!input) return;
+                    const raw = (input.value || '').toString().replace(',', '.').trim();
+                    const val = parseFloat(raw);
+                    if (!isNaN(val)) {
+                        totals[colIndex] += val;
+                    }
+                });
+            });
+
+            // Читаем значения из шапки (синие числа 484560, 117820, 116860 и т.п.)
+            const headerRow = thead.querySelector('tr');
+            if (headerRow) {
+                Array.from(headerRow.cells).forEach((th, colIndex) => {
+                    const input = th.querySelector('input[type="number"]');
+                    if (!input) return;
+                    const raw = (input.value || '').toString().replace(',', '.').trim();
+                    const val = parseFloat(raw);
+                    if (!isNaN(val)) {
+                        headerValues[colIndex] = val;
+                    }
+                });
+            }
+
+            // Очищаем старые ячейки итогов/остатков, кроме первых (с текстом)
+            while (totalsRow.cells.length > 1) {
+                totalsRow.deleteCell(1);
+            }
+            while (ostatokRow.cells.length > 1) {
+                ostatokRow.deleteCell(1);
+            }
+
+            // Настраиваем colspan для подписей
+            const totalsLabelCell = totalsRow.cells[0];
+            totalsLabelCell.colSpan = 4;
+            const ostatokLabelCell = ostatokRow.cells[0];
+            ostatokLabelCell.colSpan = 4;
+
+            // Стартуем с первой числовой колонки (после 4-х служебных)
+            for (let colIndex = 4; colIndex < colCount; colIndex++) {
+                const total = totals[colIndex] || 0;
+                const headerVal = headerValues[colIndex] || 0;
+                const remainder = headerVal - total;
+
+                // Итог
+                const totalCell = totalsRow.insertCell(-1);
+                totalCell.className = 'weight-column';
+                totalCell.textContent = total;
+
+                // Остаток
+                const ostatokCell = ostatokRow.insertCell(-1);
+                ostatokCell.className = 'weight-column';
+
+                // Стилизация по значению: 0 - зелёный, < 0 - красный
+                const rounded = Math.round(remainder * 1000) / 1000; // защита от -0.0000001
+                if (rounded === 0) {
+                    ostatokCell.classList.add('cell-zero');
+                } else if (rounded < 0) {
+                    ostatokCell.classList.add('cell-negative');
+                }
+
+                ostatokCell.textContent = rounded;
+            }
+        }
+
+        // Пересчёт итогов при изменении числовых полей
+        document.addEventListener('input', function (event) {
+            // Следим за изменениями как в теле таблицы, так и в шапке (синие числа)
+            if (event.target.matches('tbody input[type="number"], thead input[type="number"]')) {
+                recalculateTotals();
+            }
+        });
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function () {
+            // Итого/остаток
+            recalculateTotals();
+        });
+
+        async function importFromExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                const workbook = new ExcelJS.Workbook();
+                const buffer = await file.arrayBuffer();
+                await workbook.xlsx.load(buffer);
+
+                const worksheet = workbook.worksheets[0];
+                if (!worksheet) {
+                    alert('Лист не найден в файле Excel');
+                    return;
+                }
+
+                const thead = document.querySelector('thead');
+                const tbody = document.querySelector('tbody');
+                if (!thead || !tbody) return;
+
+                // Очищаем существующие данные: оставляем одну шаблонную строку,
+                // чтобы по ней можно было клонировать структуру (addNewRow и т.п.)
+                const tbodyRows = Array.from(tbody.querySelectorAll('tr'));
+                let templateRow = null;
+
+                if (tbodyRows.length) {
+                    templateRow = tbodyRows[0];
+                    // Очищаем значения в шаблонной строке
+                    const inputs = templateRow.querySelectorAll('input');
+                    inputs.forEach(input => {
+                        if (input.type === 'date') input.value = '';
+                        else if (input.type === 'number') input.value = '';
+                        else input.value = '';
+                    });
+
+                    // Удаляем все остальные строки, кроме первой
+                    for (let i = 1; i < tbodyRows.length; i++) {
+                        tbodyRows[i].remove();
+                    }
+                } else {
+                    // Если строк вообще нет (на всякий случай) — создаём одну пустую
+                    const newRow = document.createElement('tr');
+                    // 4 базовые колонки
+                    const baseCellsHtml = [
+                        '<td class="date-column"><input type="date" class="form-control form-control-sm"></td>',
+                        '<td><input type="text" class="form-control form-control-sm" placeholder="Заказчик"></td>',
+                        '<td class="weight-column"><input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0,000"></td>',
+                        '<td><input type="text" class="form-control form-control-sm" placeholder="№ декларации"></td>'
+                    ];
+                    baseCellsHtml.forEach(html => {
+                        const wrapper = document.createElement('tbody');
+                        wrapper.innerHTML = `<tr>${html}</tr>`;
+                        newRow.appendChild(wrapper.querySelector('td'));
+                    });
+                    tbody.appendChild(newRow);
+                    templateRow = newRow;
+                }
+
+                // Определяем количество колонок и строк
+                let maxCol = 0;
+                let maxRow = 0;
+                worksheet.eachRow((row, rowNumber) => {
+                    if (rowNumber > maxRow) maxRow = rowNumber;
+                    row.eachCell((cell, colNumber) => {
+                        if (colNumber > maxCol) maxCol = colNumber;
+                    });
+                });
+
+                // Парсим заголовки (первые 5 строк - заголовок таблицы)
+                const headerRow = thead.querySelector('tr');
+                if (headerRow) {
+                    let headerCells = Array.from(headerRow.cells);
+                    
+                    // Обрабатываем блоки "Рулоны (кг)" (начиная с колонки 5)
+                    let excelCol = 5; // Excel колонки начинаются с 1, но у нас первые 4 - основные
+                    let htmlColIndex = 4; // HTML индекс для блоков "Рулоны"
+                    
+                    while (excelCol <= maxCol) {
+                        // Читаем данные из первых 5 строк для этого блока
+                        const blockData = [];
+                        for (let rowNum = 1; rowNum <= 5; rowNum++) {
+                            const excelRow = worksheet.getRow(rowNum);
+                            if (!excelRow) {
+                                blockData.push('');
+                                continue;
+                            }
+                            
+                            const cell = excelRow.getCell(excelCol);
+                            if (!cell) {
+                                blockData.push('');
+                                continue;
+                            }
+                            
+                            let value = cell.value;
+                            
+                            // Обрабатываем объединенные ячейки
+                            if (value === null || value === undefined) {
+                                // Проверяем, не является ли ячейка частью объединенной области
+                                const mergedCells = worksheet.model.merges || [];
+                                for (const merge of mergedCells) {
+                                    if (merge.top <= rowNum && merge.bottom >= rowNum &&
+                                        merge.left <= excelCol && merge.right >= excelCol) {
+                                        // Это объединенная ячейка, берем значение из верхней левой ячейки
+                                        const masterCell = worksheet.getRow(merge.top).getCell(merge.left);
+                                        if (masterCell && masterCell.value !== null && masterCell.value !== undefined) {
+                                            value = masterCell.value;
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+                            
+                            if (value !== null && value !== undefined) {
+                                // Обрабатываем формулы - получаем вычисленное значение
+                                if (typeof value === 'object' && value.formula) {
+                                    // Пытаемся получить результат формулы
+                                    const result = cell.result;
+                                    if (result !== null && result !== undefined) {
+                                        blockData.push(result.toString());
+                                    } else {
+                                        blockData.push('');
+                                    }
+                                } else if (typeof value === 'object' && value.text !== undefined) {
+                                    blockData.push(value.text.toString());
+                                } else if (value instanceof Date) {
+                                    // Форматируем дату
+                                    const year = value.getFullYear();
+                                    const month = String(value.getMonth() + 1).padStart(2, '0');
+                                    const day = String(value.getDate()).padStart(2, '0');
+                                    blockData.push(`${year}-${month}-${day}`);
+                                } else {
+                                    blockData.push(value.toString());
+                                }
+                            } else {
+                                blockData.push('');
+                            }
+                        }
+                        
+                        // Если блок пустой, прекращаем чтение
+                        if (blockData.every(v => !v || !v.toString().trim())) {
+                            break;
+                        }
+                        
+                        // Если это новый блок (больше существующих), добавляем колонку
+                        if (htmlColIndex >= headerCells.length) {
+                            addNewColumn();
+                            await new Promise(resolve => setTimeout(resolve, 50)); // Задержка для обновления DOM
+                            // Обновляем ссылку на headerCells после добавления
+                            const updatedHeaderRow = thead.querySelector('tr');
+                            if (updatedHeaderRow) {
+                                headerCells = Array.from(updatedHeaderRow.cells);
+                            }
+                        }
+                        
+                        // Обновляем данные в существующем блоке
+                        const headerCell = headerCells[htmlColIndex];
+                        if (headerCell) {
+                            const inputs = headerCell.querySelectorAll('input');
+                            if (inputs.length >= 5) {
+                                inputs[0].value = blockData[0] || ''; // "Рулоны (кг)"
+                                inputs[1].value = blockData[1] || ''; // "50709/..."
+                                inputs[2].value = blockData[2] || ''; // "пр. ..."
+                                inputs[3].value = blockData[3] || ''; // "1000x10..."
+                                if (inputs[4] && inputs[4].type === 'number') {
+                                    const numVal = parseFloat(blockData[4]) || '';
+                                    inputs[4].value = numVal;
+                                }
+                            }
+                        }
+                        
+                        excelCol++;
+                        htmlColIndex++;
+                    }
+                }
+
+                // Парсим данные из тела таблицы (начиная с строки 6, после заголовка)
+                let excelRow = 6; // После 5 строк заголовка
+                
+                while (excelRow <= maxRow) {
+                    const row = worksheet.getRow(excelRow);
+                    if (!row) {
+                        excelRow++;
+                        continue;
+                    }
+                    
+                    // Проверяем первую ячейку на наличие данных
+                    const firstCell = row.getCell(1);
+                    let firstCellValue = null;
+                    
+                    if (firstCell) {
+                        if (firstCell.value !== null && firstCell.value !== undefined) {
+                            if (typeof firstCell.value === 'object' && firstCell.value.formula) {
+                                firstCellValue = firstCell.result !== null && firstCell.result !== undefined 
+                                    ? firstCell.result.toString() 
+                                    : '';
+                            } else {
+                                firstCellValue = firstCell.value.toString();
+                            }
+                        }
+                    }
+                    
+                    // Если первая ячейка пустая, пропускаем строку
+                    if (!firstCellValue || !firstCellValue.trim()) {
+                        excelRow++;
+                        continue;
+                    }
+                    
+                    // Проверяем, не достигли ли строк "Итого" или "Остаток"
+                    const cellValue = firstCellValue.toLowerCase().trim();
+                    if (cellValue === 'итого' || cellValue === 'остаток') {
+                        break;
+                    }
+                    
+                    // Убеждаемся, что есть хотя бы одна строка-шаблон в tbody
+                    let firstRowTemplate = tbody.querySelector('tr');
+                    if (!firstRowTemplate) {
+                        addNewRow();
+                        await new Promise(resolve => setTimeout(resolve, 10));
+                        firstRowTemplate = tbody.querySelector('tr');
+                        if (!firstRowTemplate) {
+                            console.error('Не удалось создать строку-шаблон');
+                            excelRow++;
+                            continue;
+                        }
+                    }
+                    
+                    const existingRows = tbody.querySelectorAll('tr');
+                    const rowIndex = excelRow - 6; // Индекс строки в tbody (начиная с 0)
+                    let targetRow;
+                    
+                    if (rowIndex >= 0 && rowIndex < existingRows.length) {
+                        // Используем существующую строку
+                        targetRow = existingRows[rowIndex];
+                    } else {
+                        // Создаем новую строку
+                        targetRow = firstRowTemplate.cloneNode(true);
+                        const inputs = targetRow.querySelectorAll('input');
+                        inputs.forEach(input => {
+                            if (input.type === 'date') input.value = '';
+                            else if (input.type === 'number') input.value = '';
+                            else input.value = '';
+                        });
+                        tbody.appendChild(targetRow);
+                    }
+                    
+                    // Проверяем, что targetRow определен
+                    if (!targetRow) {
+                        console.error('targetRow не определен');
+                        excelRow++;
+                        continue;
+                    }
+                    
+                    // Определяем количество колонок в Excel строке (ищем последнюю непустую колонку)
+                    let excelColCount = 0;
+                    for (let col = 1; col <= maxCol; col++) {
+                        const testCell = row.getCell(col);
+                        if (testCell) {
+                            let testValue = testCell.value;
+                            // Проверяем формулы
+                            if (testValue !== null && testValue !== undefined && typeof testValue === 'object' && testValue.formula) {
+                                testValue = testCell.result;
+                            }
+                            if (testValue !== null && testValue !== undefined) {
+                                excelColCount = col;
+                            }
+                        }
+                    }
+                    
+                    // Если не нашли колонки, используем maxCol как максимальное значение
+                    if (excelColCount === 0) {
+                        excelColCount = maxCol;
+                    }
+                    
+                    // Если в Excel больше колонок, добавляем недостающие
+                    const headerRow = thead.querySelector('tr');
+                    let currentColCount = targetRow ? targetRow.querySelectorAll('td').length : 0;
+                    
+                    while (currentColCount < excelColCount) {
+                        // Добавляем колонку в заголовок, если нужно
+                        if (headerRow) {
+                            const headerCells = Array.from(headerRow.cells);
+                            if (headerCells.length <= currentColCount) {
+                                addNewColumn();
+                                await new Promise(resolve => setTimeout(resolve, 10));
+                            }
+                        }
+                        
+                        // Добавляем ячейку во все строки tbody
+                        const allTbodyRows = tbody.querySelectorAll('tr');
+                        allTbodyRows.forEach((tbodyRow) => {
+                            const rowCells = tbodyRow.querySelectorAll('td');
+                            const rowColCount = rowCells.length;
+                            
+                            if (rowColCount <= currentColCount) {
+                                const newCell = document.createElement('td');
+                                if (rowColCount === 0) {
+                                    newCell.className = 'date-column';
+                                    newCell.innerHTML = '<input type="date" class="form-control form-control-sm">';
+                                } else if (rowColCount === 1) {
+                                    newCell.innerHTML = '<input type="text" class="form-control form-control-sm" placeholder="Заказчик">';
+                                } else if (rowColCount === 2) {
+                                    newCell.className = 'weight-column';
+                                    newCell.innerHTML = '<input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0,000">';
+                                } else if (rowColCount === 3) {
+                                    newCell.innerHTML = '<input type="text" class="form-control form-control-sm" placeholder="№ декларации">';
+                                } else {
+                                    newCell.className = 'weight-column';
+                                    newCell.innerHTML = '<input type="number" step="0.001" class="form-control form-control-sm text-end" placeholder="0">';
+                                }
+                                tbodyRow.appendChild(newCell);
+                            }
+                        });
+                        
+                        // Обновляем количество колонок
+                        if (targetRow) {
+                            currentColCount = targetRow.querySelectorAll('td').length;
+                        } else {
+                            break; // Прерываем цикл, если targetRow не определен
+                        }
+                    }
+                    
+                    // Проверяем targetRow перед использованием
+                    if (!targetRow) {
+                        excelRow++;
+                        continue;
+                    }
+                    
+                    // Получаем обновленный список ячеек
+                    const updatedCells = targetRow.querySelectorAll('td');
+                    
+                    // Заполняем данные из Excel
+                    updatedCells.forEach((cell, colIdx) => {
+                        const excelCol = colIdx + 1;
+                        const excelCell = row.getCell(excelCol);
+                        const input = cell.querySelector('input');
+                        
+                        if (!input) return;
+                        
+                        // Если ячейка пустая, пропускаем
+                        if (!excelCell || (excelCell.value === null || excelCell.value === undefined)) {
+                            return;
+                        }
+                        
+                        let value = excelCell.value;
+                        
+                        // Обрабатываем формулы - получаем вычисленное значение
+                        if (value !== null && value !== undefined && typeof value === 'object' && value.formula) {
+                            value = excelCell.result !== null && excelCell.result !== undefined ? excelCell.result : null;
+                        }
+                        
+                        // Обрабатываем объединенные ячейки
+                        if (value === null || value === undefined) {
+                            const mergedCells = worksheet.model.merges || [];
+                            for (const merge of mergedCells) {
+                                if (merge.top <= excelRow && merge.bottom >= excelRow &&
+                                    merge.left <= excelCol && merge.right >= excelCol) {
+                                    const masterCell = worksheet.getRow(merge.top).getCell(merge.left);
+                                    if (masterCell && masterCell.value !== null && masterCell.value !== undefined) {
+                                        if (typeof masterCell.value === 'object' && masterCell.value.formula) {
+                                            value = masterCell.result !== null && masterCell.result !== undefined 
+                                                ? masterCell.result 
+                                                : null;
+                                        } else {
+                                            value = masterCell.value;
+                                        }
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        if (value === null || value === undefined) return;
+                        
+                        if (input.type === 'date') {
+                            if (value instanceof Date) {
+                                const date = value;
+                                const year = date.getFullYear();
+                                const month = String(date.getMonth() + 1).padStart(2, '0');
+                                const day = String(date.getDate()).padStart(2, '0');
+                                input.value = `${year}-${month}-${day}`;
+                            } else if (typeof value === 'number') {
+                                // Excel дата как число (Excel использует дни с 1900-01-01)
+                                const excelEpoch = new Date(1899, 11, 30);
+                                const excelDate = new Date(excelEpoch.getTime() + value * 86400 * 1000);
+                                const year = excelDate.getFullYear();
+                                const month = String(excelDate.getMonth() + 1).padStart(2, '0');
+                                const day = String(excelDate.getDate()).padStart(2, '0');
+                                input.value = `${year}-${month}-${day}`;
+                            } else {
+                                // Пытаемся распарсить строку как дату
+                                const dateStr = value.toString().trim();
+                                if (dateStr) {
+                                    const dateMatch = dateStr.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);
+                                    if (dateMatch) {
+                                        const [, day, month, year] = dateMatch;
+                                        input.value = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+                                    } else {
+                                        input.value = dateStr;
+                                    }
+                                }
+                            }
+                        } else if (input.type === 'number') {
+                            let numVal;
+                            if (typeof value === 'number') {
+                                numVal = value;
+                            } else {
+                                // Обрабатываем строки с числами (убираем пробелы, заменяем запятую на точку)
+                                const numStr = value.toString().replace(/\s/g, '').replace(',', '.');
+                                numVal = parseFloat(numStr);
+                                if (isNaN(numVal)) {
+                                    numVal = '';
+                                }
+                            }
+                            input.value = numVal;
+                        } else {
+                            input.value = value.toString();
+                        }
+                    });
+                    
+                    excelRow++;
+                }
+
+                // Пересчитываем итоги после импорта
+                recalculateTotals();
+                
+                // Сбрасываем input файла
+                event.target.value = '';
+                
+                alert('Данные успешно импортированы!');
+            } catch (error) {
+                console.error('Ошибка при импорте Excel:', error);
+                alert('Ошибка при импорте файла: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
